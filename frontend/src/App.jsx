@@ -1,31 +1,32 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
+const API_URL = "https://task-manager-y3pw.onrender.com/api/tasks";
+
 function App() {
   const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState("");
 
+  // GET all tasks
   const getTasks = async () => {
     try {
-      const response = await axios.get("http://localhost:5000/api/tasks");
+      const response = await axios.get(API_URL);
       setTasks(response.data);
     } catch (error) {
       console.log(error);
     }
   };
 
+  // POST new task
   const addTask = async (e) => {
     e.preventDefault();
 
     if (!title.trim()) return;
 
     try {
-      const response = await axios.post(
-        "http://localhost:5000/api/tasks",
-        {
-          title: title,
-        }
-      );
+      const response = await axios.post(API_URL, {
+        title: title,
+      });
 
       setTasks([...tasks, response.data]);
       setTitle("");
@@ -34,9 +35,10 @@ function App() {
     }
   };
 
+  // DELETE task
   const deleteTask = async (id) => {
     try {
-      await axios.delete(`http://localhost:5000/api/tasks/${id}`);
+      await axios.delete(`${API_URL}/${id}`);
 
       setTasks(tasks.filter((task) => task._id !== id));
     } catch (error) {
@@ -44,6 +46,7 @@ function App() {
     }
   };
 
+  // Load tasks
   useEffect(() => {
     getTasks();
   }, []);
@@ -55,7 +58,6 @@ function App() {
 
       <main className="container">
 
-        {/* Header */}
         <header className="header">
           <div>
             <p className="eyebrow">MY PRODUCTIVITY</p>
@@ -76,7 +78,6 @@ function App() {
           </div>
         </header>
 
-        {/* Add Task */}
         <form className="add-task" onSubmit={addTask}>
           <div className="input-wrapper">
             <span className="input-icon">+</span>
@@ -94,7 +95,6 @@ function App() {
           </button>
         </form>
 
-        {/* Tasks */}
         <section className="tasks-container">
 
           <div className="section-title">
@@ -120,12 +120,9 @@ function App() {
             </div>
           ) : (
             <div className="task-list">
-
               {tasks.map((task, index) => (
-                <div
-                  className="task-card"
-                  key={task._id}
-                >
+                <div className="task-card" key={task._id}>
+
                   <div className="task-number">
                     {String(index + 1).padStart(2, "0")}
                   </div>
@@ -145,9 +142,9 @@ function App() {
                   >
                     Delete
                   </button>
+
                 </div>
               ))}
-
             </div>
           )}
         </section>
